@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">EduTrack Lockdown</string>
+    <string name="device_admin_label">EduTrack device admin</string>
+    <string name="device_admin_description">Allows parent-managed lockdown mode on this student device.</string>
+    <string name="accessibility_service_description">Keeps EduTrack Lockdown active by closing blocked Settings and system panels during lockdown.</string>
+</resources>

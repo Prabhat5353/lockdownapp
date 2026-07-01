@@ -1,0 +1,136 @@
+EduTrack AI + Android Lockdown App
+Hackathon Project Description
+
+Project Overview
+EduTrack AI is a parent-student education monitoring platform with an Android lockdown app. The goal is to help parents and schools manage student phone usage during study time, track screen time, view app usage, monitor location, and remotely control which apps a student can use.
+
+The system has two main parts:
+1. EduTrack web platform for parents.
+2. EduTrack Lockdown Android app installed on the student phone.
+
+Problem Statement
+Students often get distracted by phones during study time. Parents need a simple way to allow only useful apps, check how much the phone is used, and know whether the student is at the expected location. Existing kiosk apps are separate from education platforms, so usage, location, and learning progress are not connected in one system.
+
+Our Solution
+EduTrack connects education tracking with phone lockdown control. A parent can log in to the EduTrack parent portal, select a student, generate a pairing code, pair the student phone, and then control the lockdown policy from the web dashboard.
+
+Main Features
+- Parent portal for lockdown control.
+- Pair student phone using a one-time pairing code.
+- Allow or block apps for student mode.
+- Lockdown launcher that shows only parent-approved apps.
+- Parent can enable or disable lockdown remotely.
+- App usage tracking with time spent per app.
+- Total phone usage tracking.
+- Live location tracking every 2 minutes.
+- Travel distance calculation from location samples.
+- Wi-Fi, brightness, mobile network, and calling controls.
+- Parent exit code, with default recovery code 999.
+- In-app notification when a phone is paired.
+- Real-time dashboard refresh using Socket.IO.
+
+How Pairing Works
+1. Parent opens the EduTrack web portal.
+2. Parent selects a student in the Lockdown Control page.
+3. Parent clicks Generate Pairing Code.
+4. The backend stores the code in MongoDB.
+5. Student phone opens EduTrack Lockdown app.
+6. Parent enters the pairing code in the Android app.
+7. Android app sends the code to the EduTrack backend.
+8. Backend verifies the code, links the phone to the selected student, and returns a private device token.
+9. Android app stores the device token locally.
+10. Future telemetry and policy requests use this device token.
+
+Security Design
+The Android app does not connect directly to MongoDB. This is important because database credentials inside an APK can be extracted. Instead, the app communicates with the EduTrack backend API. The backend reads and writes MongoDB securely.
+
+For device security:
+- Pairing codes are one-time use.
+- Pairing codes expire.
+- Each paired phone receives a private device token.
+- Only a hash of the device token is stored in MongoDB.
+- Device policy and telemetry APIs require the device token.
+
+How Parent Policy Works
+The parent portal stores a lockdown policy in MongoDB. The policy includes:
+- Lockdown enabled or disabled.
+- Allowed Android package names.
+- Screen time limit.
+- Wi-Fi control permission.
+- Brightness control permission.
+- Mobile network control permission.
+- Calling permission.
+- Parent exit code.
+
+The Android app syncs this policy from the backend. If lockdown is enabled, the app opens student launcher mode and shows only approved apps. If lockdown is disabled, the app exits lockdown mode.
+
+How Location and Usage Tracking Works
+The Android app runs a foreground telemetry service. Every 2 minutes it sends:
+- Current location if permission is granted.
+- Cell tower information where available.
+- App usage stats from Android Usage Access.
+- Lockdown status.
+- Allowed apps.
+
+The backend stores telemetry in MongoDB. The parent portal reads this data and shows:
+- Total phone usage.
+- App-wise usage.
+- Last known location.
+- Google Maps link.
+- Travel distance.
+- Device online status.
+
+Technology Stack
+Frontend:
+- React
+- Vite
+- Tailwind CSS
+- React Query
+- Socket.IO client
+
+Backend:
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- Socket.IO
+- JWT authentication
+
+Android:
+- Native Android Java
+- DevicePolicyManager
+- UsageStatsManager
+- LocationManager
+- Foreground service
+- Lock task / kiosk support
+- Launcher mode
+
+Deployment
+- Frontend deployed on Vercel.
+- Backend deployed on Railway.
+- Database hosted on MongoDB Atlas.
+- Android app connects to the Railway backend API.
+
+Demo Flow
+1. Open EduTrack parent portal.
+2. Go to Lockdown Control.
+3. Select a student.
+4. Generate pairing code.
+5. Open Android lockdown app.
+6. Enter Railway backend URL and API key.
+7. Enter pairing code.
+8. Phone pairs with parent portal.
+9. Parent selects allowed apps and turns lockdown on.
+10. Student phone switches to lockdown launcher mode.
+11. Parent dashboard receives app usage and location updates.
+
+Impact
+EduTrack helps parents and schools reduce phone distraction while still allowing useful apps like calling, messaging, classroom apps, and study tools. It combines education monitoring, phone usage tracking, location tracking, and remote lockdown control in one connected platform.
+
+Future Improvements
+- Push notifications using Firebase Cloud Messaging.
+- Better map view with route history.
+- Per-app time limits.
+- School admin bulk device management.
+- Teacher-controlled exam mode.
+- Production MDM/device-owner provisioning flow.
